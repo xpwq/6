@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="format-detection" content="telephone=no">
+    <title>2026马年刮刮乐</title>
+    <style>
+        /* 重置样式 */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { height: 100%; overflow-x: hidden; }
+        
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(135deg, #d50000 0%, #ff5252 100%);
+            min-height: 100vh;
+            position: relative;
+            color: #8b0000;
+        }
+
+        /* 红包雨背景 */
+        .red-packet {
+            position: absolute;
+            font-size: 2rem;
+            z-index: 0;
+            opacity: 0.7;
+            animation: fall linear infinite;
+        }
+
+        /* 微信优化容器 */
+        .wechat-container {
+            max-width: 100%;
+            min-height: 100vh;
+            padding: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 新年标题 - 微信优化 */
+        .new-year-header {
+            text-align: center;
+            padding: 20px 15px;
+            margin-bottom: 20px;
+            background: rgba(255, 215, 0, 0.15);
+            border-radius: 20px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .year-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #ffd700;
+            text-shadow: 3px 3px 0 #8b0000;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .horse-icon {
+            font-size: 2.5rem;
+            display: inline-block;
+            animation: bounce 1s infinite alternate;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #fff;
+            text-shadow: 1px 1px 2px #8b0000;
+            margin-top: 8px;
+        }
+
+        /* 刮刮乐网格 */
+        .scratch-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        /* 微信优化的刮刮乐卡片 */
+        .scratch-card {
+            position: relative;
+            width: 100%;
+            height: 170px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(139, 0, 0, 0.3);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .card-content {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #fff9e6 0%, #ffeaa7 100%);
+            z-index: 1;
+        }
+
+        .blessing-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .blessing-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #8b0000;
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        .blessing-subtext {
+            font-size: 0.9rem;
+            color: #ff3333;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        /* 刮刮乐涂层 - 微信优化版 */
+        .scratch-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #c0c0c0;
+            background-image: 
+                linear-gradient(45deg, #999 25%, transparent 25%),
+                linear-gradient(-45deg, #999 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #999 75%),
+                linear-gradient(-45deg, transparent 75%, #999 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            z-index: 2;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .scratch-layer::before {
+            content: "刮开有惊喜";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #666;
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        /* 刮痕效果 */
+        .scratch-mask {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .scratch-line {
+            position: absolute;
+            background: transparent;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* 控制按钮 */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 16px 25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-width: 140px;
+            text-align: center;
+        }
+
+        .reveal-btn {
+            background: linear-gradient(to bottom, #ffd700, #ff9800);
+            color: #8b0000;
+            box-shadow: 0 5px 0 #8b0000;
+        }
+
+        .reveal-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #8b0000;
+        }
+
+        .reset-btn {
+            background: linear-gradient(to bottom, #4CAF50, #2E7D32);
+            color: white;
+            box-shadow: 0 5px 0 #1B5E20;
+        }
+
+        .reset-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #1B5E20;
+        }
+
+        /* 统计信息 */
+        .stats {
+            text-align: center;
+            font-size: 1.1rem;
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .count {
+            color: #ff3333;
+            font-weight: bold;
+            font-size: 1.8rem;
+            margin: 0 5px;
+        }
+
+        /* 祝福弹窗 - 微信优化 */
+        .blessing-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .popup-content {
+            background: linear-gradient(135deg, #fff9e6, #ffeaa7);
+            padding: 30px 20px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 90%;
+            width: 320px;
+            border: 4px solid #ffd700;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .popup-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: bounce 1s infinite alternate;
+        }
+
+        .popup-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #8b0000;
+            margin-bottom: 10px;
+        }
+
+        .popup-subtitle {
+            font-size: 1.2rem;
+            color: #ff3333;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .popup-close {
+            padding: 12px 30px;
+            background: linear-gradient(to bottom, #ff3333, #cc0000);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* 动画效果 */
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes confettiRain {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* 撒花效果 */
+        .confetti {
+            position: fixed;
+            font-size: 1.5rem;
+            pointer-events: none;
+            z-index: 999;
+            animation: confettiRain 2s linear forwards;
+        }
+
+        /* 底部信息 */
+        .footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            margin-top: 30px;
+            padding: 15px;
+        }
+
+        /* 微信分享提示 */
+        .wechat-tip {
+            text-align: center;
+            color: #fff;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 480px) {
+            .scratch-grid {
+                gap: 12px;
+            }
+            
+            .scratch-card {
+                height: 150px;
+            }
+            
+            .blessing-icon {
+                font-size: 2.5rem;
+            }
+            
+            .blessing-text {
+                font-size: 1.1rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .control-btn {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 红包雨背景 -->
+    <div id="redPackets"></div>
+    
+    <!-- 主容器 -->
+    <div class="wechat-container">
+        <!-- 新年标题 -->
+        <div class="new-year-header">
+            <div class="year-title">
+                <span class="horse-icon">🐎</span>
+                2026马年大吉
+                <span class="horse-icon">🐎</span>
+            </div>
+            <div class="subtitle">刮开福卡，领取新年祝福</div>
+            <div style="margin-top: 10px; font-size: 1.1rem; color: #ffd700;">↓ 用手指刮开灰色区域 ↓</div>
+        </div>
+
+        <!-- 刮刮乐区域 -->
+        <div class="scratch-grid" id="scratchGrid"></div>
+
+        <!-- 统计信息 -->
+        <div class="stats">
+            <div>已刮开福卡: <span class="count" id="count">0</span> / 6 张</div>
+            <div style="font-size: 0.9rem; color: #666; margin-top: 8px;">刮开所有福卡有惊喜奖励！</div>
+        </div>
+
+        <!-- 控制按钮 -->
+        <div class="controls">
+            <button class="control-btn reveal-btn" id="revealAllBtn">
+                <span>🎁</span> 一键刮开
+            </button>
+            <button class="control-btn reset-btn" id="resetBtn">
+                <span>🔄</span> 重新开始
+            </button>
+        </div>
+
+        <!-- 微信分享提示 -->
+        <div class="wechat-tip">
+            👆 长按页面保存图片，分享给朋友一起玩
+        </div>
+
+        <!-- 底部信息 -->
+        <div class="footer">
+            <div>🎉 2026 甲午马年 🎉</div>
+            <div style="margin-top: 8px;">马到成功 · 龙马精神 · 一马当先</div>
+        </div>
+    </div>
+
+    <!-- 祝福弹窗容器 -->
+    <div id="popupContainer"></div>
+
+    <script>
+        // 祝福语数据
+        const blessings = [
+            { title: "马到成功", subtitle: "事业腾飞，步步高升！", icon: "🏆", color: "#ff3333" },
+            { title: "龙马精神", subtitle: "身体健康，活力无限！", icon: "❤️", color: "#ff6666" },
+            { title: "一马当先", subtitle: "万事如意，领先一步！", icon: "🚀", color: "#ff9900" },
+            { title: "金马送福", subtitle: "财源广进，富贵吉祥！", icon: "💰", color: "#ffd700" },
+            { title: "马年吉祥", subtitle: "阖家幸福，团圆美满！", icon: "🏠", color: "#4CAF50" },
+            { title: "策马奔腾", subtitle: "前程似锦，梦想成真！", icon: "🎯", color: "#2196F3" }
+        ];
+
+        // 全局变量
+        let scratchedCount = 0;
+        let cards = [];
+        let isScratching = false;
+        let scratchLines = [];
+
+        // 创建红包雨背景
+        function createRedPackets() {
+            const container = document.getElementById('redPackets');
+            for (let i = 0; i < 15; i++) {
+                const packet = document.createElement('div');
+                packet.className = 'red-packet';
+                packet.innerHTML = '🧧';
+                packet.style.left = Math.random() * 100 + 'vw';
+                packet.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                packet.style.animationDelay = Math.random() * 5 + 's';
+                packet.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                container.appendChild(packet);
+            }
+        }
+
+        // 初始化刮刮乐卡片
+        function initScratchCards() {
+            const container = document.getElementById('scratchGrid');
+            container.innerHTML = '';
+            cards = [];
+            scratchedCount = 0;
+            updateCount();
+
+            // 打乱祝福语顺序
+            const shuffled = [...blessings].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach((blessing, index) => {
+                const card = createScratchCard(blessing, index);
+                container.appendChild(card);
+                cards.push({ card, blessing, index, isScratched: false });
+            });
+        }
+
+        // 创建刮刮乐卡片
+        function createScratchCard(blessing, index) {
+            const card = document.createElement('div');
+            card.className = 'scratch-card';
+            card.dataset.index = index;
+
+            // 卡片内容
+            const content = document.createElement('div');
+            content.className = 'card-content';
+            content.innerHTML = `
+                <div class="blessing-icon" style="color: ${blessing.color};">${blessing.icon}</div>
+                <div class="blessing-text">${blessing.title}</div>
+                <div class="blessing-subtext">${blessing.subtitle}</div>
+            `;
+
+            // 刮刮乐涂层
+            const layer = document.createElement('div');
+            layer.className = 'scratch-layer';
+            layer.dataset.index = index;
+
+            // 刮痕蒙版
+            const mask = document.createElement('div');
+            mask.className = 'scratch-mask';
+            mask.dataset.index = index;
+
+            card.appendChild(content);
+            card.appendChild(layer);
+            card.appendChild(mask);
+
+            // 添加触摸事件
+            setupScratchEvents(layer, mask, index);
+
+            return card;
+        }
+
+        // 设置刮刮事件 - 微信优化版
+        function setupScratchEvents(layer, mask, index) {
+            let lastX, lastY;
+            let isTouching = false;
+
+            // 开始刮
+            const startScratch = (x, y) => {
+                isTouching = true;
+                lastX = x;
+                lastY = y;
+                addScratchLine(mask, x, y);
+            };
+
+            // 继续刮
+            const continueScratch = (x, y) => {
+                if (!isTouching) return;
+                
+                addScratchLine(mask, x, y);
+                
+                // 计算距离
+                const dx = x - lastX;
+                const dy = y - lastY;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance > 5) {
+                    lastX = x;
+                    lastY = y;
+                }
+
+                // 检查刮开面积
+                checkScratchProgress(mask, index);
+            };
+
+            // 结束刮
+            const endScratch = () => {
+                isTouching = false;
+                checkScratchProgress(mask, index, true);
+            };
+
+            // 鼠标事件
+            layer.addEventListener('mousedown', (e) => {
+                const rect = layer.getBoundingClientRect();
+                startScratch(e.clientX - rect.left, e.clientY - rect.top);
+                e.preventDefault();
+            });
+
+            layer.addEventListener('mousemove', (e) => {
+                const rect = layer.getBoundingClientRect();
+                continueScratch(e.clientX - rect.left, e.clientY - rect.top);
+            });
+
+            layer.addEventListener('mouseup', endScratch);
+            layer.addEventListener('mouseleave', endScratch);
+
+            // 触摸事件 - 微信核心
+            layer.addEventListener('touchstart', (e) => {
+                const touch = e.touches[0];
+                const rect = layer.getBoundingClientRect();
+                startScratch(touch.clientX - rect.left, touch.clientY - rect.top);
+                e.preventDefault();
+            }, { passive: false });
+
+            layer.addEventListener('touchmove', (e) => {
+                const touch = e.touches[0];
+                const rect = layer.getBoundingClientRect();
+                continueScratch(touch.clientX - rect.left, touch.clientY - rect.top);
+                e.preventDefault();
+            }, { passive: false });
+
+            layer.addEventListener('touchend', endScratch);
+            layer.addEventListener('touchcancel', endScratch);
+        }
+
+        // 添加刮痕
+        function addScratchLine(mask, x, y) {
+            const line = document.createElement('div');
+            line.className = 'scratch-line';
+            line.style.left = x + 'px';
+            line.style.top = y + 'px';
+            line.style.width = line.style.height = '30px';
+            line.style.backgroundColor = 'transparent';
+            line.style.boxShadow = '0 0 15px 20px rgba(255, 255, 255, 0.95)';
+            
+            mask.appendChild(line);
+            scratchLines.push(line);
+
+            // 自动清理
+            setTimeout(() => {
+                if (line.parentNode) {
+                    line.parentNode.removeChild(line);
+                    scratchLines = scratchLines.filter(l => l !== line);
+                }
+            }, 1000);
+        }
+
+        // 检查刮开进度
+        function checkScratchProgress(mask, index, finalCheck = false) {
+            if (cards[index].isScratched) return;
+
+            // 简单算法：根据刮痕数量判断
+            const scratchPercent = Math.min(scratchLines.length * 2, 100);
+
+            if (scratchPercent > 50 || finalCheck) {
+                cards[index].isScratched = true;
+                scratchedCount++;
+                updateCount();
+
+                // 隐藏涂层
+                const layer = mask.previousElementSibling;
+                layer.style.opacity = '0';
+                layer.style.transition = 'opacity 0.5s';
+
+                // 显示祝福
+                setTimeout(() => {
+                    showBlessingPopup(cards[index].blessing);
+                }, 300);
+
+                // 撒花效果
+                createConfetti(mask.parentElement);
+
+                // 检查是否全部刮开
+                if (scratchedCount === blessings.length) {
+                    setTimeout(() => {
+                        showCompletionPopup();
+                    }, 1500);
+                }
+            }
+        }
+
+        // 显示祝福弹窗
+        function showBlessingPopup(blessing) {
+            const container = document.getElementById('popupContainer');
+            const popup = document.createElement('div');
+            popup.className = 'blessing-popup';
+            
+            popup.innerHTML = `
+                <div class="popup-content">
+                    <div class="popup-icon" style="color: ${blessing.color};">${blessing.icon}</div>
+                    <div class="popup-title">${blessing.title}</div>
+                    <div class="popup-subtitle">${blessing.subtitle}</div>
+                    <button class="popup-close" onclick="closePopup()">收下祝福</button>
+                </div>
+            `;
+            
+            container.appendChild(popup);
+        }
+
+        // 显示完成弹窗
+        function showCompletionPopup() {
+            const container = document.getElementById('popupContainer');
+            const popup = document.createElement('div');
+            popup.className = 'blessing-popup';
+            
+            popup.innerHTML = `
+                <div class="popup-content">
+                    <div class="popup-icon" style="color: #ffd700; font-size: 5rem;">🎉</div>
+                    <div class="popup-title">恭喜！集齐所有祝福！</div>
+                    <div class="popup-subtitle">2026马年好运连连！</div>
+                    <div style="color: #666; font-size: 1rem; margin: 15px 0;">
+                        马到成功，万事如意<br>
+                        心想事成，财源广进
+                    </div>
+                    <button class="popup-close" onclick="closePopup()">谢谢祝福</button>
+                </div>
+            `;
+            
+            container.appendChild(popup);
+            
+            // 大量撒花
+            createMassConfetti();
+        }
+
+        // 关闭弹窗
+        function closePopup() {
+            const container = document.getElementById('popupContainer');
+            container.innerHTML = '';
+        }
+
+        // 创建撒花效果
+        function createConfetti(element) {
+            const rect = element.getBoundingClientRect();
+            const icons = ['🎉', '✨', '⭐', '🎊', '🐎', '💰'];
+
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.textContent = icons[Math.floor(Math.random() * icons.length)];
+                    confetti.style.left = (rect.left + rect.width / 2) + 'px';
+                    confetti.style.top = (rect.top + rect.height / 2) + 'px';
+                    confetti.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                    confetti.style.animationDuration = (Math.random() * 1.5 + 1) + 's';
+                    
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 2000);
+                }, i * 100);
+            }
+        }
+
+        // 创建大量撒花
+        function createMassConfetti() {
+            const icons = ['🎉', '✨', '⭐', '🎊', '🐎', '💰', '🏆', '❤️'];
+
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.textContent = icons[Math.floor(Math.random() * icons.length)];
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.top = '-50px';
+                    confetti.style.fontSize = (Math.random() * 25 + 20) + 'px';
+                    confetti.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+                    
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 50);
+            }
+        }
+
+        // 更新计数
+        function updateCount() {
+            document.getElementById('count').textContent = scratchedCount;
+        }
+
+        // 一键刮开
+        function revealAll() {
+            cards.forEach(card => {
+                if (!card.isScratched) {
+                    card.isScratched = true;
+                    const layer = card.card.querySelector('.scratch-layer');
+                    layer.style.opacity = '0';
+                    layer.style.transition = 'opacity 0.5s';
+                    
+                    setTimeout(() => {
+                        showBlessingPopup(card.blessing);
+                    }, Math.random() * 800);
+                }
+            });
+
+            scratchedCount = blessings.length;
+            updateCount();
+            createMassConfetti();
+
+            setTimeout(() => {
+                showCompletionPopup();
+            }, 1000);
+        }
+
+        // 重新开始
+        function resetGame() {
+            closePopup();
+            initScratchCards();
+            document.querySelectorAll('.confetti').forEach(el => el.remove());
+        }
+
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', () => {
+            createRedPackets();
+            initScratchCards();
+
+            // 绑定按钮事件
+            document.getElementById('revealAllBtn').addEventListener('click', revealAll);
+            document.getElementById('resetBtn').addEventListener('click', resetGame);
+
+            // 阻止微信下拉刷新
+            document.body.addEventListener('touchmove', (e) => {
+                if (e.target.classList.contains('scratch-layer')) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            // 微信分享提示
+            if (navigator.userAgent.toLowerCase().indexOf('micromessenger') > -1) {
+                console.log('微信浏览器中打开');
+            }
+        });
+
+        // 全局函数
+        window.closePopup = closePopup;
+        window.revealAll = revealAll;
+        window.resetGame = resetGame;
+    </script>
+</body>
+</html>
